@@ -972,7 +972,7 @@ const departments=[
   name:"Education Department",
   x:-4,
   z:-7,
-  url:"https://studentnocunion.github.io/Student-noc-union-/index.html"
+  url:"https://script.google.com/macros/u/4/s/AKfycbxZpTsZgChTHtC3-SAJRVoLAqM85O30AYSXwLMncumHXtTyaQWGOoy0LCiscCQ8Rp2e/exec"
  },
 
  {
@@ -986,7 +986,7 @@ const departments=[
   name:"Project Laboratory",
   x:12,
   z:-7,
-  url:"https://github.com/Studentnocunion"
+  url:"https://script.google.com/macros/s/AKfycbxYub9Vb2xdc6-gBjQAhZW1pAbvGAYEnA0EEJxFhPFKVH4uQFboHJ2AfibLJ2dO5RUN/exec"
  }
 
 ];
@@ -1084,6 +1084,25 @@ function showReceptionMenu() {
 
       panel.appendChild(btn);
     });
+
+  const youtubeBtn = document.createElement("button");
+  youtubeBtn.textContent = "Student NOC Union YouTube Channel";
+  Object.assign(youtubeBtn.style, {
+    display: "block",
+    width: "100%",
+    padding: "13px",
+    margin: "10px 0",
+    background: "#b3261e",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    cursor: "pointer",
+    fontSize: "16px"
+  });
+  youtubeBtn.onclick = () => {
+    window.open("https://www.youtube.com/@studentnocunionofficialPF01", "_blank", "noopener");
+  };
+  panel.appendChild(youtubeBtn);
 
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "Close";
