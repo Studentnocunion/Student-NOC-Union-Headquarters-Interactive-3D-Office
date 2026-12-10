@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a2b">
+<title>Student NOC Union | Headquarters</title>
+<style>
+:root{--navy:#101a2b;--navy2:#17263d;--gold:#d8b46a;--cream:#f4f0e7;--muted:#aab6c8;--glass:rgba(12,23,40,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--cream)}
+#scene{position:fixed;inset:0}canvas{display:block}
+.topbar{position:fixed;z-index:5;top:0;left:0;right:0;padding:17px 25px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(8,15,27,.92),transparent)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:800;letter-spacing:-2px}.brand strong{display:block;letter-spacing:.11em;font-size:13px}.brand small{color:var(--muted);font-size:10px;letter-spacing:.18em}
+.top-actions{display:flex;gap:9px}.btn{border:1px solid rgba(216,180,106,.55);background:rgba(15,27,44,.8);color:var(--cream);padding:10px 14px;border-radius:7px;cursor:pointer;font-size:12px}.btn:hover,.btn.active{background:var(--gold);color:#172033}
+.hero{position:fixed;z-index:3;left:26px;top:112px;max-width:330px;pointer-events:none;text-shadow:0 2px 12px #07101d}.eyebrow{color:var(--gold);letter-spacing:.24em;font-size:10px;font-weight:700}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.02;margin:12px 0}.hero p{color:#d3dbe5;font-size:13px;line-height:1.7;max-width:300px}
+.hint{position:fixed;z-index:3;left:26px;bottom:24px;color:#d2dae5;font-size:11px;background:rgba(9,18,31,.7);padding:10px 13px;border:1px solid rgba(255,255,255,.12);border-radius:7px}
+.panel{position:fixed;z-index:6;right:22px;top:94px;bottom:22px;width:min(390px,calc(100vw - 44px));background:var(--glass);backdrop-filter:blur(18px);border:1px solid rgba(216,180,106,.3);border-radius:13px;padding:23px;overflow:auto;transform:translateX(calc(100% + 30px));transition:transform .35s ease;box-shadow:0 20px 70px #0008}.panel.open{transform:translateX(0)}.close{float:right;border:0;background:transparent;color:var(--cream);font-size:24px;cursor:pointer}.panel .eyebrow{margin-top:15px}.panel h2{font:500 30px Georgia,serif;margin:10px 0}.panel p{font-size:13px;line-height:1.7;color:#c4cedb}.panel a{display:inline-block;color:var(--gold);text-decoration:none;border:1px solid rgba(216,180,106,.45);padding:10px 13px;border-radius:6px;margin:7px 6px 0 0;font-size:12px}.panel a:hover{background:var(--gold);color:#152238}.tag{display:inline-block;font-size:10px;color:var(--gold);border:1px solid #8b744d;padding:5px 8px;border-radius:20px;margin:4px 4px 4px 0}
+.directory{position:fixed;z-index:4;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:7px;max-width:90vw;overflow-x:auto;padding:7px;background:rgba(9,18,31,.76);border:1px solid #ffffff20;border-radius:10px}.directory button{white-space:nowrap;border:0;background:transparent;color:#dbe3ed;padding:9px 12px;border-radius:6px;font-size:11px;cursor:pointer}.directory button:hover{background:#d8b46a;color:#152238}.room-link{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 15px;border:1px solid rgba(216,180,106,.45);border-radius:7px;background:rgba(216,180,106,.08);color:var(--cream);cursor:pointer;font-size:13px}.room-link:hover{background:var(--gold);color:#152238}
+footer{position:fixed;z-index:3;right:25px;bottom:28px;color:#aeb9c8;font-size:10px;letter-spacing:.1em}
+@media(max-width:650px){.topbar{padding:12px}.brand strong{font-size:10px}.top-actions .btn{padding:8px;font-size:10px}.hero{top:86px;left:16px;max-width:240px}.hero h1{font-size:36px}.hero p{font-size:11px}.hint{left:14px;bottom:76px}.directory{bottom:10px;max-width:96vw}.directory button{padding:8px;font-size:10px}footer{display:none}.panel{top:76px;right:10px;bottom:68px;width:calc(100vw - 20px)}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<header class="topbar">
+ <div class="brand"><div class="mark">SN</div><div><strong>STUDENT NOC UNION</strong><small>HEADQUARTERS · INDIA</small></div></div>
+ <div class="top-actions"><button class="btn" id="homeBtn">Reset view</button><button class="btn" id="aboutBtn">About SNU</button></div>
+</header>
+<section class="hero"><div class="eyebrow">WELCOME TO OUR HEADQUARTERS</div><h1>Students<br>help students.</h1><p>Explore our virtual office. Visit each department to discover our educational initiatives, technology labs and student-led projects.</p></section>
+<div class="hint">Drag to look around · Scroll to zoom · Select a department to explore</div>
+<nav class="directory" id="directory">
+ <button data-room="reception">Reception</button><button data-room="technology">Technology</button><button data-room="education">Education</button><button data-room="administration">Administration</button><button data-room="connect">Connect</button>
+</nav>
+<aside class="panel" id="panel"><button class="close" id="closePanel" aria-label="Close">×</button><div id="panelContent"></div></aside>
+<footer>STUDENT NOC UNION · STUDENT-LED INITIATIVE</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const root=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.Fog(0x101a2b,32,75);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,150);camera.position.set(19,15,23);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=10;controls.maxDistance=48;
+scene.add(new THREE.HemisphereLight(0xc8dcff,0x273044,2));
+const key=new THREE.DirectionalLight(0xffe5b5,3.2);key.position.set(-8,18,10);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.PointLight(0x77bfff,45,35);fill.position.set(10,8,-8);scene.add(fill);
+const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const floorMat=mat(0x29364a),wallMat=mat(0x9daaba),dark=mat(0x18263b),gold=mat(0xd8b46a,.35,.5),glass=new THREE.MeshPhysicalMaterial({color:0x6e9db5,transparent:true,opacity:.22,roughness:.12,metalness:.25});
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(30,.5,24,floorMat,0,-.3,0);
+box(30,.25,24,mat(0x101a2b),0,-.68,0);
+for(let x=-14;x<=14;x+=2)for(let z=-11;z<=11;z+=2)box(.025,.012,.025,mat(0x637086),x,-.035,z);
+// rear and side walls, intentionally open toward the viewer
+box(30,7,.35,wallMat,0,3.3,-12);box(.35,7,24,wallMat,-15,3,0);box(.35,7,24,wallMat,15,3,0);
+// gold trim
+box(30,.12,.42,gold,0,6.85,-11.8);
+function partition(x,z,w,d){box(w,5,d,wallMat,x,2.5,z);box(w,.13,d+.08,gold,x,5.03,z)}
+partition(0,-4,30,.22);partition(-5,3,.22,10);partition(5,3,.22,10);
+// glass room fronts / door openings
+for(const x of [-10,10]){box(4.7,3.6,.12,glass,x,2.1,-3.65);box(.08,3.7,.16,gold,x-2.35,2,-3.65);box(.08,3.7,.16,gold,x+2.35,2,-3.65)}
+// reception counter
+box(6,1.2,1.3,mat(0x263b56),0,.65,7.5);box(6.1,.12,1.4,gold,0,1.28,7.5);
+box(2.5,.08,.08,gold,0,2.15,-11.65);
+// SNU wall sign
+function label(text,x,y,z,size=1,color='#f2d99e'){const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.clearRect(0,0,1024,256);ctx.font='bold 100px Arial';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(text,512,155);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size*4,size),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));mesh.position.set(x,y,z);scene.add(mesh);return mesh}
+label('STUDENT NOC UNION',0,5.8,-11.7,1.05);
+const roomMeshes={};
+function roomSign(id,title,x,z){const g=new THREE.Group();g.position.set(x,1.2,z);const plate=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.1,.18),dark);plate.castShadow=true;g.add(plate);const c=document.createElement('canvas');c.width=768;c.height=220;const ctx=c.getContext('2d');ctx.fillStyle='#d8b46a';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(title.toUpperCase(),384,132);const tex=new THREE.CanvasTexture(c);const t=new THREE.Mesh(new THREE.PlaneGeometry(3.55,.95),new THREE.MeshBasicMaterial({map:tex,transparent:true}));t.position.z=.105;g.add(t);scene.add(g);g.userData.room=id;roomMeshes[id]=g;return g}
+roomSign('technology','Technology Lab',-10,-3.4);roomSign('education','Education Wing',10,-3.4);roomSign('administration','Administration',0,-10.5);roomSign('reception','Reception',0,7.5);
+function desk(x,z){box(2.5,.18,1.1,mat(0x614a36),x,1.1,z);box(.12,1,.12,dark,x-1, .5,z-.4);box(.12,1,.12,dark,x+1,.5,z-.4);box(.12,1,.12,dark,x-1,.5,z+.4);box(.12,1,.12,dark,x+1,.5,z+.4)}
+desk(-10,-8);desk(10,-8);desk(0,-1);
+function plant(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.2,8),mat(0x76533b));trunk.position.set(x,.6,z);scene.add(trunk);const leaves=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8),mat(0x3f775e));leaves.position.set(x,1.6,z);leaves.castShadow=true;scene.add(leaves)}
+plant(-13,8);plant(13,8);plant(-13,-9);plant(13,-9);
+for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),gold);p.position.set(-2+i,3.5,-11.65);scene.add(p)}
+const data={
+reception:{eyebrow:'WELCOME DESK',title:'Welcome to Student NOC Union',body:'Student NOC Union is a student-led initiative built around the idea “Students help students.” It brings students together to share opportunities, build projects, learn practical skills and support educational activities.',tags:['Student support','Technology','Education','Community'],links:[['Explore our main website','https://studentnocunion.github.io/Student-noc-union-/index.html']]},
+technology:{eyebrow:'TECHNOLOGY DEPARTMENT',title:'Ideas become interactive projects',body:'Explore the technology workbench: interactive electronics learning, processor design and visual computer-architecture education.',tags:['Electronics','VLSI','Computer architecture'],links:[['ELECTRO-3D-LAB · Live website','https://studentnocunion.github.io/electro-3d-lab/'],['RISC-Vision · Project repository','https://github.com/Studentnocunion/risc-vision'],['32-bit Pipelined Processor · Repository','https://github.com/Studentnocunion/32-bit-Pipelined-Processor'],['Browse Student NOC Union GitHub projects','https://github.com/Studentnocunion']]},
+education:{eyebrow:'EDUCATION DEPARTMENT',title:'Learning, creativity and competition',body:'Student NOC Union develops multi-talent olympiad initiatives that give school students opportunities to demonstrate knowledge, communication, creativity and problem-solving. The 2027 national edition and planned 2028 world-level second edition are part of this educational vision.',tags:['Olympiad','School participation','Quiz','Debate','Speech','Sketch','Creative writing'],links:[['Student NOC Union website','https://studentnocunion.github.io/Student-noc-union-/index.html']]},
+administration:{eyebrow:'ADMINISTRATION',title:'About the organisation',body:'Student NOC Union is an independently operated, student-led initiative founded by Sukhraj Singh. Its guiding principle is “Students help students.” Its work spans student collaboration, educational programmes, technology demonstrations and project-based learning. It is currently an unregistered initiative; it should not be represented as a registered company, society or NGO.',tags:['Founder: Sukhraj Singh','Student-led initiative','India','Students help students'],links:[['About / Main website','https://studentnocunion.github.io/Student-noc-union-/index.html'],['Privacy policy','https://studentnocunion.github.io/Student-noc-union-/privacy.html'],['Terms and conditions','https://studentnocunion.github.io/Student-noc-union-/terms.html']]},
+connect:{eyebrow:'CONNECT WITH US',title:'Stay connected',body:'For questions, collaboration and student initiatives, use the public contact channels below.',tags:['Community','Collaboration','Volunteering'],links:[['Email Student NOC Union','mailto:iqballopon5@gmail.com'],['Instagram','https://www.instagram.com/studentnocunion9/'],['YouTube','https://www.youtube.com/@studentnocunionofficialpf01'],['LinkedIn','https://www.linkedin.com/in/sukhraj-singh-dhaliwal/'],['GitHub','https://github.com/Studentnocunion']]}
+};
+const panel=document.getElementById('panel'),content=document.getElementById('panelContent');
+function openRoom(id){const d=data[id];if(!d)return;const receptionLinks=id==='reception'?`<div style="margin-top:18px"><div class="eyebrow">CHOOSE A DEPARTMENT</div><button class="room-link" type="button" data-open-room="technology">Technology Department →</button><button class="room-link" type="button" data-open-room="education">Education Department →</button><button class="room-link" type="button" data-open-room="administration">Administration →</button><button class="room-link" type="button" data-open-room="connect">Connect →</button></div>`:'';content.innerHTML=`<div class="eyebrow">${d.eyebrow}</div><h2>${d.title}</h2><p>${d.body}</p><div>${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${receptionLinks}<div style="margin-top:18px">${d.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}</div>`;content.querySelectorAll('[data-open-room]').forEach(b=>b.addEventListener('click',()=>openRoom(b.dataset.openRoom)));panel.classList.add('open');document.querySelectorAll('.directory button').forEach(b=>b.classList.toggle('active',b.dataset.room===id))}
+document.querySelectorAll('.directory button').forEach(b=>b.addEventListener('click',()=>openRoom(b.dataset.room)));
+document.getElementById('aboutBtn').onclick=()=>openRoom('administration');
+document.getElementById('closePanel').onclick=()=>panel.classList.remove('open');
+document.getElementById('homeBtn').onclick=()=>{camera.position.set(19,15,23);controls.target.set(0,2,0);controls.update();panel.classList.remove('open')};
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(roomMeshes),true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.room)o=o.parent;if(o?.userData.room)openRoom(o.userData.room)}});
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+openRoom('reception');
+</script>
+</body></html>
