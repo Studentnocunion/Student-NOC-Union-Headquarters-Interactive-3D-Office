@@ -972,7 +972,7 @@ const departments=[
   name:"Education Department",
   x:-4,
   z:-7,
-  url:"https://script.google.com/macros/u/4/s/AKfycbxZpTsZgChTHtC3-SAJRVoLAqM85O30AYSXwLMncumHXtTyaQWGOoy0LCiscCQ8Rp2e/exec"
+  url:null
  },
 
  {
@@ -1016,6 +1016,11 @@ function openNearbyDepartment() {
 
   if (nearest.name === "Reception") {
     showReceptionMenu();
+    return;
+  }
+
+  if (!nearest.url) {
+    showMessage("Project Laboratory is currently empty. New projects will be added soon.");
     return;
   }
 
@@ -1078,9 +1083,16 @@ function showReceptionMenu() {
         fontSize: "16px"
       });
 
-      btn.onclick = () => {
-        window.location.href = dept.url;
-      };
+      if (!dept.url) {
+        btn.textContent = dept.name + " — Coming Soon";
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+      } else {
+        btn.onclick = () => {
+          window.location.href = dept.url;
+        };
+      }
 
       panel.appendChild(btn);
     });
